@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autómatas Finitos - Presentación Completa (35 slides)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a2e;
+            overflow: hidden;
+            color: #333;
+        }
+
+        .presentation {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: none;
+            padding: 50px;
+            animation: fadeIn 0.5s ease-in-out;
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Portada */
+        .slide-1 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .slide-1 h1 {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.4);
+            animation: slideDown 1s ease-out;
+        }
+
+        .slide-1 .subtitle {
+            font-size: 1.8em;
+            opacity: 0.95;
+            margin-bottom: 30px;
+        }
+
+        .slide-1 .meta {
+            background: rgba(255,255,255,0.2);
+            padding: 20px 40px;
+            border-radius: 50px;
+            font-size: 1.2em;
+            margin-top: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Contenido general */
+        .content-slide {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 1000px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+
+        .card h2 {
+            color: #764ba2;
+            font-size: 2.2em;
+            margin-bottom: 25px;
+            border-bottom: 4px solid #667eea;
+            padding-bottom: 15px;
+        }
+
+        .card h3 {
+            color: #5a67d8;
+            font-size: 1.5em;
+            margin: 20px 0 15px 0;
+        }
+
+        .card p, .card li {
+            font-size: 1.15em;
+            line-height: 1.8;
+            color: #4a5568;
+            margin-bottom: 15px;
+        }
+
+        .card ul {
+            margin-left: 30px;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            font-size: 1.1em;
+        }
+
+        /* Dos columnas */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .col-box {
+            background: #f7fafc;
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+        }
+
+        /* Tablas */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+
+        .data-table th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        .data-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .data-table tr:nth-child(even) {
+            background: #f7fafc;
+        }
+
+        /* Ejemplos */
+        .example-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .example-item {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #e17055;
+        }
+
+        .example-item strong {
+            color: #d63031;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        /* Diagrama simple */
+        .diagram {
+            background: #2d3436;
+            color: #dfe6e9;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.1em;
+        }
+
+        .arrow {
+            color: #00b894;
+            font-size: 1.5em;
+        }
+
+        /* Autómatas específicos */
+        .automata-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            border-left: 5px solid #6c5ce7;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .automata-card h4 {
+            color: #2d3436;
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+
+        .automata-card p {
+            color: #636e72;
+            line-height: 1.6;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #6c5ce7;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+
+        /* Colores alternativos para slides */
+        .bg-blue { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .bg-pink { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        .bg-green { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .bg-orange { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        .bg-purple { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); }
+        .bg-cream { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); }
+
+        /* Navegación */
+        .nav-buttons {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            display: flex;
+            gap: 12px;
+            z-index: 1000;
+        }
+
+        .nav-btn {
+            background: rgba(255,255,255,0.95);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            color: #764ba2;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover {
+            transform: scale(1.05);
+            background: white;
+        }
+
+        .slide-counter {
+            position: fixed;
+            bottom: 25px;
+            left: 25px;
+            background: rgba(255,255,255,0.95);
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            color: #764ba2;
+            font-size: 1.1em;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        /* Listas numeradas */
+        .numbered-list {
+            counter-reset: item;
+            list-style: none;
+        }
+
+        .numbered-list li {
+            counter-increment: item;
+            margin-bottom: 15px;
+            padding-left: 40px;
+            position: relative;
+        }
+
+        .numbered-list li::before {
+            content: counter(item);
+            position: absolute;
+            left: 0;
+            background: #667eea;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        /* Proceso paso a paso */
+        .process-steps {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .step {
+            background: #667eea;
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .step-number {
+            font-size: 2em;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .slide { padding: 20px; }
+            .slide-1 h1 { font-size: 2em; }
+            .two-col { grid-template-columns: 1fr; }
+            .example-grid { grid-template-columns: 1fr; }
+            .card { padding: 25px; }
+            .process-steps { flex-direction: column; }
+        }
+
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.1);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 5px;
+        }
+
+        /* Comparación visual */
+        .vs-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .vs-box {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            flex: 1;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .vs-divider {
+            font-size: 2em;
+            color: #e17055;
+            font-weight: bold;
+        }
+
+        /* Código */
+        .code-block {
+            background: #2d3436;
+            color: #dfe6e9;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-size: 0.95em;
+        }
+
+        .code-comment {
+            color: #00b894;
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation">
+
+        <!-- SLIDE 1: PORTADA -->
+        <div class="slide slide-1 active">
+            <h1>🤖 Autómatas Finitos</h1>
+            <p class="subtitle">Teoría, Implementación y Aplicaciones en Lenguaje Natural</p>
+            <div class="meta">
+                📚 Unidad 3: Autómatas Finitos<br>
+                🎓 Práctica: 20 Ejemplos + 10 Autómatas para PLN<br>
+                📅 2026
+            </div>
+        </div>
+
+        <!-- SLIDE 2: ÍNDICE -->
+        <div class="slide content-slide">
+            <div class="card">
+                <h2>📑 Contenido de la Presentación</h2>
+                <div class="two-col">
+                    <div class="col-box">
+                        <h3>Parte 1: Marco Teórico</h3>
+                        <ul>
+                            <li>Introducción a los Autómatas</li>
+                            <li>Definición Formal</li>
+                            <li>Clasificación (AFD vs AFND)</li>
+                            <li>Conversión AFND a AFD</li>
+                            <li>Expresiones Regulares</li>
+                            <li>Minimización de Estados</li>
+                        </ul>
+                    </div>
+                    <div class="col-box">
+                        <h3>Parte 2: Práctica</h3>
+                        <ul>
+                            <li>20 Ejemplos de Autómatas</li>
+                            <li>10 Autómatas para Lenguaje Natural</li>
+                            <li>Casos de Estudio Detallados</li>
+                            <li>Implementaciones Prácticas</li>
+                            <li>Conclusiones y Referencias</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: INTRODUCCIÓN -->
+        <div class="slide content-slide bg-blue">
+            <div class="card">
+                <h2>🎯 Introducción</h2>
+                <p>Los <strong>autómatas finitos</strong> son modelos matemáticos abstractos que nos permiten reconocer patrones en secuencias de símbolos. Son la base teórica de muchas tecnologías que utilizamos cotidianamente.</p>
+                
+                <div class="highlight-box">
+                    <strong>¿Para qué sirven?</strong><br>
+                    Nos ayudan a diseñar sistemas que toman decisiones automáticas basadas en reglas predefinidas, procesando información paso a paso.
+                </div>
+
+                <p><strong>Ejemplos cotidianos:</strong></p>
+                <ul>
+                    <li>El corrector ortográfico de tu celular</li>
+                    <li>Los semáforos inteligentes de tu ciudad</li>
+                    <li>El validador de contraseñas de una página web</li>
+                    <li>El analizador de sintaxis de un compilador</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: HISTORIA Y CONTEXTUALIZACIÓN -->
+        <div class="slide content-slide">
+            <div class="card">
+                <h2>📜 Breve Historia</h2>
+                <p>Los autómatas finitos fueron desarrollados en la década de 1940-1950 por investigadores como <strong>Stephen Kleene</strong> (expresiones regulares) y <strong>Noam Chomsky</strong> (jerarquía de lenguajes).</p>
+                
+                <div class="process-steps">
+                    <div class="step">
+                        <span class="step-number">1943</span>
+                        McCulloch y Pitts modelan neuronas como autómatas
+                    </div>
+                    <div class="step">
+                        <span class="step-number">1951</span>
+                        Kleene formaliza las expresiones regulares
+                    </div>
+                    <div class="step">
+                        <span class="step-number">1956</span>
+                        Chomsky clasifica lenguajes formales
+                    </div>
+                    <div class="step">
+                        <span class="step-number">Hoy</span>
+                        Base de compiladores, redes y PLN
+                    </div>
+                </div>
+
+                <p>Su importancia radica en que conectan la <strong>teoría de la computación</strong> con aplicaciones prácticas en ingeniería de software.</p>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: DEFINICIÓN FORMAL -->
+        <div class="slide content-slide bg-purple">
+            <div class="card">
+                <h2>📋 Definición Formal de Autómata Finito</h2>
+                <p>Un Autómata Finito (AF) es una 5-tupla: <strong>M = (Q, Σ, δ, q₀, F)</strong></p>
+                
+                <table class="data-table">
+                    <tr>
+                        <th>Elemento</th>
+                        <th>Descripción</th>
+                        <th>Ejemplo</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Q</strong></td>
+                        <td>Conjunto finito de estados</td>
+                        <td>{q0, q1, q2}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Σ</strong></td>
+                        <td>Alfabeto (símbolos de entrada)</td>
+                        <td>{0, 1} o {a, b, c}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>δ</strong></td>
+                        <td>Función de transición</td>
+                        <td>δ(q0, a) = q1</td>
+                    </tr>
+                    <tr>
+                        <td><strong>q₀</strong></td>
+                        <td>Estado inicial (único)</td>
+                        <td>q0</td>
+                    </tr>
+                    <tr>
+                        <td><strong>F</strong></td>
+                        <td>Conjunto de estados finales</td>
+                        <td>{q2}</td>
+                    </tr>
+                </table>
+
+                <div class="highlight-box">
+                    <strong>Analogía simple:</strong> Imagina un semáforo. Los estados son los colores, el alfabeto son los sensores (coche detectado, timer), y las transiciones son los cambios de luz.
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 6: REPRESENTACIONES -->
+        <div class="slide content-slide">
+            <div class="card">
+                <h2>🎨 Formas de Representar un AF</h2>
+                
+                <h3>1. Diagrama de Estados (Gráfico)</h3>
+                <div class="diagram">
+                    → (q0) --a--> ((q1)) --b--> (q2)<br>
+                    &nbsp;&nbsp;&nbsp;↑__________|
+                </div>
+                <p>Círculos = estados, Flechas = transiciones, Doble círculo = aceptación, → = inicio</p>
+
+                <h3>2. Tabla de Transiciones</h3>
+                <table class="data-table">
+                    <tr>
+                        <th>Estado</th>
+                        <th>Entrada: a</th>
+                        <th>Entrada: b</th>
+                    </tr>
+                    <tr>
+                        <td>→ q0</td>
+                        <td>q1</td>
+                        <td>q0</td>
+                    </tr>
+                    <tr>
+                        <td>* q1</td>
+                        <td>q1</td>
+                        <td>q2</td>
+                    </tr>
+                </table>
+
+                <h3>3. Definición Formal (Matemática)</h3>
+                <p>La notación de conjuntos y funciones vista en la diapositiva anterior.</p>
+            </div>
+        </div>
+
+        <!-- SLIDE 7: EJEMPLO PRÁCTICO SIMPLE -->
+        <div class="slide content-slide bg-green">
+            <div class="card">
+                <h2>💡 Ejemplo Práctico: Detector de "ab"</h2>
+                <p>Diseñemos un autómata que acepte cadenas que contengan la subcadena "ab".</p>
+                
+                <div class="two-col">
+                    <div class="col-box">
+                        <h3>Estados:</h3>
+                        <ul>
+                            <li><strong>q0:</strong> Inicio (no hemos visto nada)</li>
+                            <li><strong>q1:</strong> Acabo de ver "a"</li>
+                            <li><strong>q2:</strong> ¡Encontré "ab"! (aceptación)</li>
+                        </ul>
+                    </div>
+                    <div class="col-box">
+                        <h3>Transiciones:</h3>
+                        <ul>
+                            <li>Desde q0: si 'a' → q1, si 'b' → q0</li>
+                            <li>Desde q1: si 'a' → q1, si 'b' → q2</li>
+                            <li>Desde q2: cualquier letra → q2 (me quedo)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <strong>Prueba:</strong> Cadena "cabab"<br>
+                    q0 →(c)→ q0 →(a)→ q1 →(b)→ q2 ✓ →(a)→ q2 →(b)→ q2 ✓<br>
+                    Resultado: <strong>ACEPTADA</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 8: CLASIFICACIÓN - AFD -->
+        <div class="slide content-slide">
+            <div class="card">
+                <h2>🎯 Clasificación: AFD (Autómata Finito Determinista)</h2>
+                
+                <div class="highlight-box">
+                    <strong>Característica principal:</strong> Para cada estado y cada símbolo del alfabeto, existe <strong>UNA Y SÓLO UNA</strong> transición posible.
+                </div>
+
+                <h3>Propiedades:</h3>
+                <ul>
+                    <li>No hay elección: el camino está determinado</li>
+                    <li>No hay transiciones con ε (vacío)</li>
+                    <li>Fácil de implementar en computadoras</li>
+                    <li>Más estados que el equivalente AFND</li>
+                </ul>
+
+                <div class="diagram">
+                    Función de transición: δ: Q × Σ → Q<br>
+                    (Estado actual, Símbolo) → Único siguiente estado
+                </div>
+
+                <p><strong>Analogía:</strong> Como seguir una receta de cocina exacta. No hay opciones, solo pasos claros y únicos.</p>
+            </div>
+        </div>
+
+        <!-- SLIDE 9: CLASIFICACIÓN - AFND -->
+        <div class="slide content-slide bg-pink">
+            <div class="card">
+                <h2>🌟 Clasificación: AFND (Autómata Finito No Determinista)</h2>
+                
+                <div class="highlight-box">
+                    <strong>Característica principal:</strong> Desde un estado con un símbolo pueden existir <strong>CERO, UNA O VARIAS</strong> transiciones posibles.
+                </div>
+
+                <h3>Propiedades:</h3>
+                <ul>
+                    <li>Permite "adivinación" (elegir el camino correcto)</li>
+                    <li>Puede tener transiciones ε (sin consumir símbolo)</li>
+                    <li>Más fácil de diseñar para problemas complejos</li>
+                    <li>Requiere conversión para implementación</li>
+                </ul>
+
+                <div class="diagram">
+                    Función de transición: δ: Q × (Σ ∪ {ε}) → P(Q)<br>
+                    (Estado, Símbolo) → Conjunto de posibles estados
+                </div>
+
+                <p><strong>Analogía:</strong> Como explorar un laberinto donde puedes tomar varios caminos simultáneamente y solo necesitas que uno llegue a la meta.</p>
+            </div>
+        </div>
+
+        <!-- SLIDE 10: COMPARACIÓN AFD vs AFND -->
+        <div class="slide content-slide">
+            <div class="card">
+                <h2>⚖️ Comparación: AFD vs AFND</h2>
+                
+                <div class="vs-container">
+                    <div class="vs-box">
+                        <h3 style="color: #667eea;">AFD</h3>
+                        <ul style="text-align: left; font-size: 0.95em;">
+                            <li>✓ Una transición por símbolo</li>
+                            <li>✓ Sin transiciones ε</li>
+                            <li>✓ Fácil de programar</li>
+                            <li>✓ Más estados</li>
+                            <li>✓ Reconocimiento más lento teóricamente</li>
+                            <li>✗ Más difícil de diseñar</li>
+                        </ul>
+                    </div>
+                    <div class="vs-divider">VS</div>
+                    <div class="vs-box">
+                        <h3 style="color: #e17055;">AFND</h3>
+                        <ul style="text-align: left; font-size: 0.95em;">
+                            <li>✓ Varias transiciones posibles</li>
+                            <li>✓ Permite transiciones ε</li>
+                            <li>✓ Más complejo de programar</li>
+                            <li>✓ Menos estados</li>
+                            <li>✓ Reconocimiento paralelo</li>
+                            <li>✓ Más intuitivo de diseñar</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="highlight-box" style="margin-top: 20px;">
+                    <strong>Equivalencia:</strong> Todo AFND puede convertirse a un AFD equivalente. ¡Tienen el mismo poder computacional!
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 11: CONVERSIÓN AFND A AFD - TEORÍA -->
+        <div class="slide content-slide bg-cream">
+            <div class="card">
+                <h2>🔄 Conversión AFND a AFD: Método de Subconjuntos</h2>
+                
+                <p>Los AFND son más fáciles de diseñar, pero los AFD son más fáciles de implementar. La conversión es posible gracias al <strong>teorema de subconjuntos</strong>.</p>
+
+                <h3>Idea Central:</h3>
+                <p>Cada estado del nuevo AFD representa un <strong>conjunto de estados</strong> del AFND original.</p>
+
+                <div class="process-steps">
+                    <div class="step">
+                        <span class="step-number">1</span>
+                        Calcular ε-cerradura del inicial
+                    </div>
+                    <div class="step">
+                        <span class="step-number">2</span>
+                        Para cada símbolo, calcular movimientos
+                    </div>
+                    <div class="step">
+                        <span class="step-number">3</span>
+                        Crear nuevo estado por cada subconjunto único
+                    </div>
+                    <div class="step">
+                        <span class="step-number">4</span>
+                        Repetir hasta no generar nuevos estados
+                    </div>
+                </div>
+
+                <p><strong>Ejemplo intuitivo:</strong> Si el AFND puede estar en los estados {1, 2, 3} al leer 'a', en el AFD creamos un único estado llamado {1,2,3}.</p>
+            </div>
+        </div>
+
+        <!-- SLIDE 12: EJEMPLO DE CONVERSIÓN -->
+        <div class="slide content-slide">
+            <div class="card">
+                <h2>📝 Ejemplo Paso a Paso de Conversión</h2>
+                
+                <p><strong>AFND Original:</strong> Estados {A, B}, alfabeto {0, 1}</p>
+                <ul>
+                    <li>Desde A con 0 puede ir a A o B</li>
+                    <li>Desde A con 1 va a A</li>
+                    <li>Desde B con 0 va a B</li>
+                    <li>Desde B con 1 va a ningún lado</li>
+                </ul>
+
+                <h3>Construcción del AFD:</h3>
+                <table class="data-table">
+                    <tr>
+                        <th>Estado AFD</th>
+                        <th>Subconjunto AFND</th>
+                        <th>Con 0 va a</th>
+                        <th>Con 1 va a</th>
+                    </tr>
+                    <tr>
+                        <td>→ [A]</td>
+                        <td>{A}</td>
+                        <td>[A,B]</td>
+                        <td>[A]</td>
+                    </tr>
+                    <tr>
+                        <td>* [A,B]</td>
+                        <td>{A,B}</td>
+                        <td>[A,B]</td>
+                        <td>[A]</td>
+                    </tr>
+                </table>
+
+                <div class="highlight-box">
+                    <strong>Resultado:</strong> El AFD tiene solo 2 estados en lugar de las múltiples transiciones del AFND. Los estados del AFD que contienen B (estado final del AFND) son finales.
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 13: EXPRESIONES REGULARES -->
+        <div class="slide content-slide bg-blue">
+            <div class="card">
+                <h2>🎭 Expresiones Regulares (ER)</h2>
+                
+                <p>Las <strong>Expresiones Regulares</strong> son notaciones algebraicas compactas para describir lenguajes regulares. Son equivalentes a los autómatas finitos.</p>
+
+                <h3>Operadores Básicos:</h3>
+                <table class="data-table">
+                    <tr>
+                        <th>Operador</th>
+                        <th>Significado</th>
+                        <th>Ejemplo</th>
+                    </tr>
+                    <tr>
+                        <td><strong>|</strong></td>
+                        <td>Unión (o)</td>
+                        <td>a|b = "a" o "b"</td>
+                    </tr>
+                    <tr>
+                        <td><strong>·</strong> (o concatenación)</td>
+                        <td>Seguido de</td>
+                        <td>ab = "a" seguido de "b"</td>
+                    </tr>
+                    <tr>
+                        <td><strong>*</strong></td>
+                        <td>Cero o más veces</td>
+                        <td>a* = "", "a", "aa", "aaa"...</td>
+                    </tr>
+                    <tr>
+                        <td><strong>+</strong></td>
+                        <td>Una o más veces</td>
+                        <td>a+ = "a", "aa", "aaa"...</td>
+                    </tr>
+                    <tr>
+                        <td><strong>?</strong></td>
+                        <td>Cero o una vez</td>
+                        <td>a? = "" o "a"</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- SLIDE 14: ER A AFND -->
+        <div class="slide content-slide">
+            <div class="card">
+                <h2>🔧 Conversión de ER a AFND</h2>
+                
+                <p>Existe un algoritmo sistemático (Thompson) para convertir cualquier ER a un AFND equivalente.</p>
+
+                <h3>Reglas de Construcción:</h3>
+                
+                <div class="two-col">
+                    <div class="col-box">
+                        <h4>Símbolo simple (a)</h4>
+                        <div class="diagram" style="font-size: 0.9em;">
+                            → ( ) --a--> (( ))
+                        </div>
+                    </div>
+                    <div class="col-box">
+                        <h4>Concatenación (ab)</h4>
+                        <div class="diagram" style="font-size: 0.9em;">
+                            → ( ) --a--> ( ) --b--> (( ))
+                        </div>
+                    </div>
+                </div>
+
+                <div class="two-col" style="margin-top: 20px;">
+                    <div class="col-box">
+                        <h4>Unión (a|b)</h4>
+                        <div class="diagram" style="font-size: 0.8em;">
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/--a-->( )--\<br>
+                            →( )-->&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-->(())<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\--b-->( )--/
+                        </div>
+                    </div>
+                    <div class="col-box">
+                        <h4>Estrella (a*)</h4>
+                        <div class="diagram" style="font-size: 0.8em;">
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;------a------<br>
+                            →(())<--( )-->(())<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-------------
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 15: MINIMIZACIÓN DE ESTADOS -->
+        <div class="slide content-slide bg-purple">
+            <div class="card">
+                <h2>✂️ Minimización de Estados en AF</h2>
+                
+                <p>A veces diseñamos autómatas con estados redundantes. La <strong>minimización</strong> elimina lo innecesario manteniendo el mismo lenguaje.</p>
+
+                <h3>¿Por qué minimizar?</h3>
+                <ul>
+                    <li>Reduce memoria utilizada</li>
+                    <li>Acelera el procesamiento</li>
+                    <li>Elimina redundancias</li>
+                    <li>Facilita el análisis del lenguaje</li>
+                </ul>
+
+                <h3>Tipos de estados a eliminar:</h3>
+                <div class="example-grid">
+                    <div class="example-item">
+                        <strong>Inaccesibles</strong>
+                        Estados a los que nunca se puede llegar desde el inicial
+                    </div>
+                    <div class="example-item">
+                        <strong>Muertos</strong>
+                        Estados de los que no se puede salir y no son finales
+                    </div>
+                    <div class="example-item">
+                        <strong>Equivalentes</strong>
+                        Dos estados que "hacen lo mismo" ante cualquier entrada
+                    </div>
+                    <div class="example-item">
+                        <strong>Indistinguibles</strong>
+                        Estados que llevan a los mismos resultados
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 16: ALGORITMO DE MINIMIZACIÓN -->
+        <div class="slide content-slide">
+            <div class="card">
+                <h2>🧮 Algoritmo de Minimización (Tabla de Myhill-Nerode)</h2>
+                
+                <div class="process-steps">
+                    <div class="step">
+                        <span class="step-number">1</span>
+                        Eliminar estados inaccesibles
+                    </div>
+                    <div class="step">
+                        <span class="step-number">2</span>
+                        Marcar pares (final, no final) como distinguibles
+                    </div>
+                    <div class="step">
+                        <span class="step-number">3</span>
+                        Para cada par no marcado, verificar transiciones
+                    </div>
+                    <div class="step">
+                        <span class="step-number">4</span>
+                        Fusionar estados indistinguibles
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <strong>Ejemplo práctico:</strong> Si el estado A con entrada '0' va a C, y el estado B con entrada '0' también va a C, y esto ocurre para TODAS las entradas, entonces A y B son equivalentes y se pueden fusionar en un solo estado.
+                </div>
+
+                <p><strong>Resultado:</strong> El autómata mínimo es único (salvo por renombramiento de estados).</p>
+            </div>
+        </div>
+
+        <!-- SLIDE 17: APLICACIONES GENERALES -->
+        <div class="slide content-slide bg-green">
+            <div class="card">
+                <h2>🌍 Aplicaciones de los Autómatas Finitos</h2>
+                
+                <div class="example-grid">
+                    <div class="example-item">
+                        <strong>💻 Compiladores</strong>
+                        Análisis léxico: identificar tokens, palabras reservadas, operadores
+                    </div>
+                    <div class="example-item">
+                        <strong>🔍 Buscadores</strong>
+                        Búsqueda de patrones en texto (grep, Ctrl+F)
+                    </div>
+                    <div class="example-item">
+                        <strong>🌐 Protocolos de Red</strong>
+                        Verificación de formatos de paquetes TCP/IP
+                    </div>
+                    <div class="example-item">
+                        <strong>🎮 Videojuegos</strong>
+                        Inteligencia artificial de NPCs (máquinas de estados)
+                    </div>
+                    <div class="example-item">
+                        <strong>🏠 Electrodomésticos</strong>
+                        Ciclos de lavadoras, microondas, hornos
+                    </div>
+                    <div class="example-item">
+                        <strong>🚦 Sistemas de Tráfico</strong>
+                        Control de semáforos inteligentes
+                    </div>
+                    <div class="example-item">
+                        <strong>🔒 Seguridad</strong>
+                        Validación de contraseñas y tokens de acceso
+                    </div>
+                    <div class="example-item">
+                        <strong>🗣️ Procesamiento de Lenguaje Natural</strong>
+                        Análisis morfológico, reconocimiento de patrones
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 18: CASO DE ESTUDIO - COMPILADORES -->
+        <div class="slide content-slide">
+            <div class="card">
+                <h2>📖 Caso de Estudio: Analizador Léxico</h2>
+                
+                <p>En un compilador, el <strong>analizador léxico</strong> (scanner) utiliza autómatas finitos para identificar tokens en el código fuente.</p>
+
+                <h3>Ejemplo: Reconocer números enteros y decimales</h3>
+                
+                <div class="diagram">
+                    Estados:<br>
+                    q0 (inicio) --dígito--> q1 (entero) --.--> q2 (punto) --dígito--> q3 (decimal) ✓<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↑________dígito________↓<br>
+                    q1 también es final (entero válido)
+                </div>
+
+                <div class="two-col">
+                    <div class="col-box">
+                        <h4>Tokens reconocidos:</h4>
+                        <ul>
+                            <li>123 → ENTERO</li>
+                            <li>45.67 → DECIMAL</li>
+                            <li>.5 → ERROR (no válido)</li>
+                            <li>12. → ERROR (incompleto)</li>
+                        </ul>
+                    </div>
+                    <div class="col-box">
+                        <h4>Implementación:</h4>
+                        <p>Cada tipo de token (números, identificadores, operadores) tiene su propio autómata o sub-autómata dentro del scanner.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 19: CASO DE ESTUDIO - VIDEOJUEGOS -->
+        <div class="slide content-slide bg-orange">
+            <div class="card">
+                <h2>🎮 Caso de Estudio: IA de Enemigos</h2>
+                
+                <p>Los personajes no jugadores (NPCs) utilizan <strong>máquinas de estados finitas</strong> para comportamiento.</p>
+
+                <h3>Ejemplo: Enemigo en juego de sigilo</h3>
+                
+                <div class="process-steps">
+                    <div class="step">
+                        <span class="step-number">1</span>
+                        Patrullando<br>🚶
+                    </div>
+                    <div class="step">
+                        <span class="step-number">2</span>
+                        Alerta<br>👀
+                    </div>
+                    <div class="step">
+                        <span class="step-number">3</span>
+                        Buscando<br>🔍
+                    </div>
+                    <div class="step">
+                        <span class="step-number">4</span>
+                        Atacando<br>⚔️
+                    </div>
+                </div>
+
+                <p><strong>Transiciones:</strong></p>
+                <ul>
+                    <li>Patrullando → (ve jugador) → Alerta</li>
+                    <li>Alerta → (pierde vista 3 seg) → Buscando</li>
+                    <li>Alerta → (confirma jugador) → Atacando</li>
+                    <li>Buscando → (no encuentra 10 seg) → Patrullando</li>
+                    <li>Atacando → (jugador muere) → Patrullando</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- SLIDE 20: INTRODUCCIÓN A PRÁCTICA -->
+        <div class="slide content-slide bg-pink">
+            <div class="card">
+                <h2>📝 Parte Práctica: Objetivos</h2>
+                
+                <div class="highlight-box">
+                    <strong>Meta de la práctica:</strong> Aplicar los conceptos teóricos desarrollando ejemplos concretos de autómatas finitos, especialmente enfocados en el procesamiento de lenguaje natural.
+                </div>
+
+                <h3>Tres tareas principales:</h3>
+                <ol class="numbered-list">
+                    <li><strong>Investigar y documentar</strong> 20 ejemplos diversos de autómatas finitos en la vida real y tecnología</li>
+                    <li><strong>Diseñar y describir</strong> 10 autómatas específicos para procesamiento de lenguaje natural</li>
+                    <li><strong>Desarrollar</strong> un reporte técnico completo con diagramas, tablas y explicaciones detalladas</li>
+                </ol>
+
+                <p style="margin-top: 20px;"><strong>Enfoque:</strong> Comprender que los autómatas no son solo teoría abstracta, sino herramientas prácticas para resolver problemas reales de procesamiento de información.</p>
+            </div>
+        </div>
+
+        <!-- SLIDE 21: EJEMPLOS 1-5 -->
+        <div class="slide content-slide">
+            <div class="card" style="max-width: 1100px;">
+                <h2>🔢 Ejemplos 1-5: Autómatas Cotidianos</h2>
+                
+                <div class="automata-card">
+                    <h4>1. Semáforo Inteligente 🚦</h4>
+                    <p><strong>Estados:</strong> Verde, Amarillo, Rojo | <strong>Entradas:</strong> Timer, sensor de vehículos, botón peatonal</p>
+                    <p>Ciclo básico: Verde → (30s) → Amarillo → (5s) → Rojo → (30s) → Verde. Los sensores pueden modificar tiempos.</p>
+                </div>
+
+                <div class="automata-card">
+                    <h4>2. Validador de Correo Electrónico 📧</h4>
+                    <p><strong>Estados:</strong> Usuario, Arroba, Dominio, Punto, Extensión, Error, Éxito</p>
+                    <p>Verifica que exista texto antes y después del @, al menos un punto en el dominio, y caracteres válidos en cada sección.</p>
+                </div>
+
+                <div class="automata-card">
+                    <h4>3. Cajero Automático 🏧</h4>
+                    <p><strong>Estados:</strong> Inactivo, Esperando tarjeta, Validando, Solicitando PIN, Menú, Transacción, Entregando dinero, Ejectando tarjeta</p>
+                    <p>Secuencia obligatoria que garantiza seguridad: no puedes retirar dinero sin pasar por validación de PIN.</p>
+                </div>
+
+                <div class="automata-card">
+                    <h4>4. Reproductor de Música 🎵</h4>
+                    <p><strong>Estados:</strong> Stop, Play, Pausa, Cargando</p>
+                    <p>Transiciones: Stop → Play, Play → Pausa, Pausa → Play, Play → Stop, cualquiera → Cargando (buffer) → Play.</p>
+                </div>
+
+                <div class="automata-card">
+                    <h4>5. Puerta Giratoria 🚪</h4>
+                    <p><strong>Estados:</strong> Libre, Ocupada (sentido horario), Ocupada (sentido antihorario), Bloqueada</p>
+                    <p>Sensores detectan dirección de paso y evitan que giren en ambos sentidos simultáneamente.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 22: EJEMPLOS 6-10 -->
+        <div class="slide content-slide bg-cream">
+            <div class="card" style="max-width: 1100px;">
+                <h2>🔢 Ejemplos 6-10: Hogar y Electrónica</h2>
+                
+                <div class="automata-card">
+                    <h4>6. Ciclo de Lavadora 🧺</h4>
+                    <p><strong>Estados:</strong> Inicio, Llenado, Lavado (agua + jabón), Enjuague, Centrifugado, Secado (opcional), Fin</p>
+                    <p>Secuencia estricta: no puede centrifugar sin enjuagar primero. Sensores de nivel de agua y peso.</p>
+                </div>
+
+                <div class="automata-card">
+                    <h4>7. Detector de Palabra "hola" 👋</h4>
+                    <p><strong>Estados:</strong> Inicio, H, HO, HOL, HOLA (aceptación), Error/Reset</p>
+                    <p>Reinicia si el siguiente carácter no continúa la secuencia esperada. Útil para comandos de voz simples.</p>
+                </div>
+
+                <div class="automata-card">
+                    <h4>8. Contador de Paridad 🔢</h4>
+                    <p><strong>Estados:</strong> Par, Impar</p>
+                    <p>Lee secuencia de bits. Cambia estado cada vez que encuentra un '1'. Al final, estado Par = cantidad par de unos.</p>
+                </div>
+
+                <div class="automata-card">
+                    <h4>9. Validador de Código Postal 🇲🇽</h4>
+                    <p><strong>Estados:</strong> Dígito1, Dígito2, Dígito3, Dígito4, Dígito5 (aceptación)</p>
+                    <p>Acepta exactamente 5 dígitos numéricos. Cualquier letra o símbolo lleva a estado de error.</p>
+                </div>
+
+                <div class="automata-card">
+                    <h4>10. Control de Ascensor 🛗</h4>
+                    <p><strong>Estados:</strong> Piso1, Piso2, Piso3, Piso4 + Subiendo/Bajando</p>
+                    <p>Procesa cola de solicitudes. No puede subir y bajar simultáneamente. Puertas deben cerrarse antes de moverse.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 23: EJEMPLOS 11-15 -->
+        <div class="slide content-slide">
+            <div class="card" style="max-width: 1100px;">
+                <h2>🔢 Ejemplos 11-15: Tecnología y Seguridad</h2>
+                
+                <div class="automata-card">
+                    <h4>11. Despertador Digital ⏰</h4>
+                    <p><strong>Estados:</strong> Inactivo, Programado, Sonando, Posponer (snooze), Apagado</p>
+                    <p>Transiciones temporizadas: Sonando → (5 min) → Posponer → (5 min) → Sonando (máx 3 veces).</p>
+                </div>
+
+                <div class="automata-card">
+                    <h4>12. Verificador de Paridad Binaria 🔐</h4>
+                    <p><strong>Estados:</strong> Inicio, Leyendo, Paridad_OK, Paridad_Error</p>
+                    <p>Usado en transmisión de datos: verifica que el número de bits '1' sea par (o impar) según protocolo.</p>
+                </div>
+
+                <div class="automata-card">
+                    <h4>13. Asistente de Voz (Básico) 🎤</h4>
+                    <p><strong>Estados:</strong> Silencio, Escuchando, Procesando, Respondiendo, Error</p>
+                    <p>Palabra clave ("Hey Siri") activa transición de Silencio a Escuchando. Timeout vuelve a Silencio.</p>
+                </div>
+
+                <div class="automata-card">
+                    <h4>14. Sistema de Alarma 🚨</h4>
+                    <p><strong>Estados:</strong> Desarmado, Armado, Detectando movimiento, Alarma sonando, Verificando código</p>
+                    <p>Retardo de entrada: al detectar movimiento, espera 30s por código antes de activar sirena.</p>
+                </div>
+
+                <div class="automata-card">
+                    <h4>15. Formulario Web Multi-paso 📝</h4>
+                    <p><strong>Estados:</strong> Paso1 (Datos personales), Paso2 (Dirección), Paso3 (Pago), Validación, Confirmación, Error</p>
+                    <p>No permite avanzar al Paso3 sin completar Paso2. Botón "Atrás" permite retroceder.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 24: EJEMPLOS 16-20 -->
+        <div class="slide content-slide bg-blue">
+            <div class="card" style="max-width: 1100px;">
+                <h2>🔢 Ejemplos 16-20: Entretenimiento y Robótica</h2>
+                
+                <div class="automata-card">
+                    <h4>16. Personaje de Videojuego de Plataformas 🎮</h4>
+                    <p><strong>Estados:</strong> Quieto, Caminando, Corriendo, Saltando, Cayendo, Agachado, Atacando</p>
+                    <p>Restricciones: No puede atacar mientras salta. Debe estar Quieto para agacharse. Cayendo → (tocar suelo) → Quieto.</p>
+                </div>
+
+                <div class="automata-card">
+                    <h4>17. Detector de Patrón "101" 🔍</h4>
+                    <p><strong>Estados:</strong> Inicio, Vio_1, Vio_10, Vio_101 (aceptación)</p>
+                    <p>Busca subcadena específica en stream de bits. Usado en sincronización de comunicaciones.</p>
+                </div>
+
+                <div class="automata-card">
+                    <h4>18. Brazo Robótico Industrial 🤖</h4>
+                    <p><strong>Estados:</strong> Home, Moviendo_a_objeto, Agarrando, Levantando, Moviendo_a_destino, Soltando, Retornando</p>
+                    <p>Secuencia estricta de manipulación. Sensores de proximidad en cada transición.</p>
+                </div>
+
+                <div class="automata-card">
+                    <h4>19. Cerradura Electrónica 🔢</h4>
+                    <p><strong>Estados:</strong> Cerrado, Dígito1_OK, Dígito2_OK, Dígito3_OK, Abierto, Bloqueado (3 intentos fallidos)</p>
+                    <p>Código correcto: 3-7-9. Cualquier error reinicia a Cerrado. 3 errores → Bloqueado (5 min).</p>
+                </div>
+
+                <div class="automata-card">
+                    <h4>20. Autocorrector Predictivo ⌨️</h4>
+                    <p><strong>Estados:</strong> Escribiendo, Sugerencia_activa, Aceptada, Rechazada, Aprendiendo_nueva</p>
+                    <p>Si usuario escribe "hla" y acepta "hola", guarda corrección para futuro. Si rechaza 3 veces, deja de sugerir.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 25: INTRO PLN -->
+        <div class="slide content-slide bg-purple">
+            <div class="card">
+                <h2>🗣️ Autómatas para Procesamiento de Lenguaje Natural</h2>
+                
+                <p>El <strong>Procesamiento de Lenguaje Natural (PLN)</strong> utiliza autómatas finitos para tareas de análisis léxico y morfológico debido a su eficiencia y simplicidad.</p>
+
+                <div class="highlight-box">
+                    <strong>¿Por qué autómatas en PLN?</strong><br>
+                    • Son rápidos (tiempo lineal O(n))<br>
+                    • Fáciles de implementar y mantener<br>
+                    • Base de analizadores léxicos (tokenización)<br>
+                    • Reconocimiento de patrones morfológicos
+                </div>
+
+                <h3>Aplicaciones específicas:</h3>
+                <ul>
+                    <li>Tokenización: separar texto en palabras/signos</li>
+                    <li>Reconocimiento de entidades (fechas, emails, teléfonos)</li>
+                    <li>Análisis morfológico: prefijos, sufijos, raíces</li>
+                    <li>Clasificación de tokens (sustantivo, verbo, número)</li>
+                    <li>Validación de formatos específicos</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- SLIDE 26: PLN 1-2 -->
+        <div class="slide content-slide">
+            <div class="card" style="max-width: 1100px;">
+                <h2>🤖 Autómatas PLN #1-2: Análisis de Texto</h2>
+                
+                <div class="automata-card">
+                    <h4>1. Detector de Oraciones Interrogativas ❓</h4>
+                    <p><strong>Propósito:</strong> Identificar si una oración es pregunta en español.</p>
+                    <p><strong>Estados:</strong> Inicio → Leyendo → Encontró_¿ → Contenido → Encontró_? → Aceptación</p>
+                    <p><strong>Funcionamiento:</strong> Busca signo de apertura "¿" al inicio y cierre "?" al final. Maneja anidamientos básicos.</p>
+                    <span class="tag">Ej: "¿Cómo estás?" = SÍ | "Hola" = NO | "¿Qué?" = SÍ</span>
+                </div>
+
+                <div class="automata-card">
+                    <h4>2. Reconocedor de Números Escritos 🔢</h4>
+                    <p><strong>Propósito:</strong> Identificar palabras que representan cantidades numéricas.</p>
+                    <p><strong>Estados:</strong> Inicio → Unidades → Decenas → Centenas → Miles → Aceptación</p>
+                    <p><strong>Diccionario:</strong> "cero" a "quince", decenas ("veinte", "treinta"), centenas ("cien", "doscientos"), conectores ("y").</p>
+                    <span class="tag">Ej: "veintitrés" = 23 | "mil quinientos" = 1500 | "perro" = NO</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 27: PLN 3-4 -->
+        <div class="slide content-slide bg-green">
+            <div class="card" style="max-width: 1100px;">
+                <h2>🤖 Autómatas PLN #3-4: Validación de Formatos</h2>
+                
+                <div class="automata-card">
+                    <h4>3. Validador de Correos Electrónicos Simples 📧</h4>
+                    <p><strong>Propósito:</strong> Verificar formato básico de email.</p>
+                    <p><strong>Estados:</strong> Usuario → @ → Dominio → Punto → Extensión → Fin</p>
+                    <p><strong>Restricciones:</strong> Usuario: letras, números, puntos, guiones. Dominio: solo letras y números. Extensión: 2-6 letras.</p>
+                    <span class="tag">Ej: "maria@gmail.com" = SÍ | "maria.com" = NO | "maria@.com" = NO</span>
+                </div>
+
+                <div class="automata-card">
+                    <h4>4. Detector de Palabras con Doble Vocal 🔤</h4>
+                    <p><strong>Propósito:</strong> Encontrar palabras con vocales idénticas consecutivas (aa, ee, ii, oo, uu).</p>
+                    <p><strong>Estados:</strong> Inicio → Leyendo → Vowel_a (si leyó 'a') → Check_next (¿siguiente es 'a'?) → Aceptación</p>
+                    <p>Similar para otras vocales. Útil en análisis fonético y detección de errores ortográficos.</p>
+                    <span class="tag">Ej: "aeropuerto" = SÍ (ae) | "leer" = SÍ (ee) | "casa" = NO</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 28: PLN 5-6 -->
+        <div class="slide content-slide">
+            <div class="card" style="max-width: 1100px;">
+                <h2>🤖 Autómatas PLN #5-6: Análisis Morfológico</h2>
+                
+                <div class="automata-card">
+                    <h4>5. Identificador de Artículos en Español 📖</h4>
+                    <p><strong>Propósito:</strong> Detectar artículos definidos e indefinidos.</p>
+                    <p><strong>Estados:</strong> Inicio → Letra_E (verifica "el") | Letra_L (verifica "la/las/los") | Letra_U (verifica "un/unos/una/unas")</p>
+                    <p><strong>Lista:</strong> el, la, los, las, un, una, unos, unas. Debe detectar límites de palabra (espacio o puntuación).</p>
+                    <span class="tag">Ej: "el gato" = SÍ (el) | "la casa" = SÍ (la) | "al" = NO</span>
+                </div>
+
+                <div class="automata-card">
+                    <h4>6. Reconocedor de Fechas (DD/MM/AAAA) 📅</h4>
+                    <p><strong>Propósito:</strong> Validar formato de fecha latinoamericano.</p>
+                    <p><strong>Estados:</strong> Día_dig1 → Día_dig2 → Slash1 → Mes_dig1 → Mes_dig2 → Slash2 → Año_dig1 → Año_dig2 → Año_dig3 → Año_dig4</p>
+                    <p>Verifica que sean dígitos y separadores correctos. Validación semántica (días válidos por mes) requeriría autómata más complejo o programa adicional.</p>
+                    <span class="tag">Ej: "15/03/2026" = SÍ | "15-03-2026" = NO | "5/3/26" = NO</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 29: PLN 7-8 -->
+        <div class="slide content-slide bg-orange">
+            <div class="card" style="max-width: 1100px;">
+                <h2>🤖 Autómatas PLN #7-8: Patrones y Estructura</h2>
+                
+                <div class="automata-card">
+                    <h4>7. Detector de Palíndromos Simples (3 letras) 🔄</h4>
+                    <p><strong>Propósito:</strong> Detectar palabras capicúa de exactamente 3 letras.</p>
+                    <p><strong>Estados:</strong> Letra1 → Letra2 → Compara_con_Letra1 → Acepta/Rechaza</p>
+                    <p>Memoriza primera letra, acepta cualquiera en medio, verifica si tercera igual a primera. Base para detectores más complejos.</p>
+                    <span class="tag">Ej: "ana" = SÍ | "oso" = SÍ | "ala" = SÍ | "casa" = NO (4 letras)</span>
+                </div>
+
+                <div class="automata-card">
+                    <h4>8. Clasificador de Oraciones por Longitud 📏</h4>
+                    <p><strong>Propósito:</strong> Categorizar textos según cantidad de palabras.</p>
+                    <p><strong>Estados:</strong> Contando → Corta (1-4 palabras) | Media (5-10) | Larga (11+)</p>
+                    <p>Cuenta espacios + 1. Transiciones al encontrar espacios. Estado final depende del conteo al encontrar punto final.</p>
+                    <span class="tag">Ej: "Hola mundo" = corta | "El rápido zorro marrón salta" = media</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 30: PLN 9-10 -->
+        <div class="slide content-slide">
+            <div class="card" style="max-width: 1100px;">
+                <h2>🤖 Autómatas PLN #9-10: Validación y Seguridad</h2>
+                
+                <div class="automata-card">
+                    <h4>9. Detector de Mayúsculas Iniciales 🔠</h4>
+                    <p><strong>Propósito:</strong> Identificar palabras que empiezan con mayúscula (nombres propios, inicios de oración).</p>
+                    <p><strong>Estados:</strong> Inicio_palabra → Primera_es_mayúscula → Resto_minúsculas → Éxito | Primera_es_minúscula → Fallo</p>
+                    <p>Útil para identificar nombres propios en textos o verificar reglas de capitalización.</p>
+                    <span class="tag">Ej: "México" = SÍ | "Juan" = SÍ | "casa" = NO | "HTML" = SÍ (opcional)</span>
+                </div>
+
+                <div class="automata-card">
+                    <h4>10. Validador de Contraseñas Seguras 🔐</h4>
+                    <p><strong>Propósito:</strong> Verificar requisitos de seguridad básicos.</p>
+                    <p><strong>Estados:</strong> Leyendo → [TieneMayúscula] → [TieneNúmero] → [Longitud≥8] → Aceptación</p>
+                    <p>Mantiene "banderas" (flags) mientras lee: al menos una mayúscula, al menos un dígito, longitud mínima. Todas deben estar activas al final.</p>
+                    <span class="tag">Ej: "Hola1234" = SÍ | "hola1234" = NO (sin mayúscula) | "Hola" = NO (corta)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 31: IMPLEMENTACIÓN PRÁCTICA -->
+        <div class="slide content-slide bg-pink">
+            <div class="card">
+                <h2>💻 Implementación Práctica: Pseudo-código</h2>
+                
+                <p>Ejemplo de cómo implementar el Autómata #1 (Detector de interrogativas) en código:</p>
+
+                <div class="code-block">
+                    <span class="code-comment">// Estados: 0=Inicio, 1=Leyendo, 2=Encontró_¿, 3=Contenido, 4=Aceptación</span><br>
+                    función esInterrogativa(texto):<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;estado = 0<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;para cada carácter en texto:<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;si estado == 0 y carácter == '¿':<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;estado = 2<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;si no estado == 2:<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;estado = 3<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;si estado == 3 y carácter == '?':<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;estado = 4<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;retornar (estado == 4)
+                </div>
+
+                <div class="highlight-box">
+                    <strong>Observación:</strong> Esta es una simplificación. Un implementación real manejaría espacios iniciales, anidamientos y casos especiales.
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 32: HERRAMIENTAS Y SOFTWARE -->
+        <div class="slide content-slide">
+            <div class="card">
+                <h2>🛠️ Herramientas para Trabajar con Autómatas</h2>
+                
+                <div class="two-col">
+                    <div class="col-box">
+                        <h3>Software Educativo</h3>
+                        <ul>
+                            <li><strong>JFLAP:</strong> Simulador visual de autómatas y gramáticas</li>
+                            <li><strong>Automata Tutor:</strong> Ejercicios interactivos</li>
+                            <li><strong>FLACI:</strong> Simulador online en español</li>
+                        </ul>
+                    </div>
+                    <div class="col-box">
+                        <h3>Librerías de Programación</h3>
+                        <ul>
+                            <li><strong>Python:</strong> Automata-lib, transitions</li>
+                            <li><strong>Java:</strong> DK.Brics.Automaton</li>
+                            <li><strong>C++:</strong> Boost.Regex (basado en autómatas)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 20px;">Aplicaciones en la Industria</h3>
+                <ul>
+                    <li><strong>Lex/Flex:</strong> Generadores de analizadores léxicos (usados en GCC, PHP, Ruby)</li>
+                    <li><strong>Regex:</strong> Motores de expresiones regulares en todos los lenguajes modernos</li>
+                    <li><strong>ANTLR:</strong> Generador de parsers que utiliza aut
